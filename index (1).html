@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lehrerkarte</title>
+<script src="https://cloudflare.com"></script>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{background:#f0f2f5;margin:0;padding:15px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.box{background:#fff;padding:15px;border-radius:10px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px}
+input{padding:8px;border:1px solid #ccc;border-radius:5px;width:100%}
+.btns{display:flex;gap:8px;margin-top:5px}
+button{padding:10px;border:none;border-radius:5px;font-weight:bold;cursor:pointer;flex:1}
+#download{background:#2563eb;color:#fff}
+#card{position:relative;width:340px;height:465px;background:#e5dec9;border-radius:14px;padding:12px;overflow:hidden}
+#templateImage{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill;z-index:1}
+.bg{width:100%;height:100%;background:#f5eedc;border:12px solid #1b3022;border-radius:10px}
+.ov{position:absolute;z-index:2;display:flex;align-items:center}
+#outName{top:9.8%;left:14.5%;width:50%;height:5.5%;font-weight:800;font-size:16px}
+#outHp{top:9.8%;right:13.5%;width:19%;height:5.5%;justify-content:center;font-weight:800;color:#dc2626}
+.pframe{top:17.5%;left:12.6%;width:74.8%;height:41.2%;background:#eee;border:2px solid #222;justify-content:center;overflow:hidden}
+#outPhoto{width:100%;height:100%;object-fit:cover}
+.tbox{left:26.8%;width:60%;height:5.4%;background:#eee;border:2px solid #222;padding:0 6px;font-size:13px;font-weight:600}
+.custom .tbox,.custom .pframe{background:transparent;border:none}
+#out1{top:63.3%;font-weight:800}#out2{top:70.5%}#out3{top:77.7%}#out4{top:84.9%}
+</style>
+</head>
+<body>
+<div class="box">
+  <label>1. Vorlage (2. Bild)<input type="file" id="template" accept="image/*"></label>
+  <label>2. Lehrerfoto<input type="file" id="photo" accept="image/*"></label>
+  <input type="text" id="name" placeholder="Name (Herr Muster)">
+  <input type="text" id="hp" placeholder="KP (100 KP)">
+  <input type="text" id="t1" placeholder="Zeile 1 (Fächer)">
+  <input type="text" id="t2" placeholder="Zeile 2">
+  <input type="text" id="t3" placeholder="Zeile 3">
+  <input type="text" id="t4" placeholder="Zeile 4">
+  <div class="btns">
+    <button type="button" id="download">PNG speichern</button>
+    <button type="button" id="reset">Reset</button>
+  </div>
+</div>
+
+<div id="card">
+  <div class="bg"></div>
+  <img id="templateImage" alt="" hidden>
+  <div id="outName" class="ov">Herr Muster</div>
+  <div id="outHp" class="ov">100 KP</div>
+  <div class="pframe ov"><span id="ph">Kein Foto</span><img id="outPhoto" alt="" hidden></div>
+  <div id="out1" class="tbox ov">Fächer</div>
+  <div id="out2" class="tbox ov">Zeile 2</div>
+  <div id="out3" class="tbox ov">Zeile 3</div>
+  <div id="out4" class="tbox ov">Zeile 4</div>
+</div>
+
+<script>
+const card = document.getElementById('card');
+const tpl = document.getElementById('templateImage');
+
+[['name','outName','Herr Muster'],['hp','outHp','100 KP'],['t1','out1','Fächer'],['t2','out2','Zeile 2'],['t3','out3','Zeile 3'],['t4','out4','Zeile 4']].forEach(f => {
+  document.getElementById(f[0]).oninput = e => document.getElementById(f[1]).textContent = e.target.value || f[2];
+});
+
+function loadImg(file, cb) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => cb(e.target.result);
+  r.readAsDataURL(file);
+}
+
+document.getElementById('photo').onchange = e => loadImg(e.target.files[0], src => {
+  const img = document.getElementById('outPhoto');
+  img.src = src; img.hidden = false;
+  document.getElementById('ph').style.display = 'none';
+});
+
+document.getElementById('template').onchange = e => loadImg(e.target.files[0], src => {
+  tpl.src = src; tpl.hidden = false;
+  card.classList.add('custom');
+});
+
+document.getElementById('reset').onclick = () => {
+  tpl.src = ''; tpl.hidden = true;
+  card.classList.remove('custom');
+  document.getElementById('template').value = '';
+};
+
+document.getElementById('download').onclick = async function() {
+  this.disabled = true;
+  try {
+    const c = await html2canvas(card, { scale: 3, backgroundColor: null });
+    const a = document.createElement('a');
+    a.download = 'lehrerkarte.png';
+    a.href = c.toDataURL();
+    a.click();
+  } catch (e) {
+    alert(e.message);
+  }
+  this.disabled = false;
+};
+</script>
+</body>
+</html>
